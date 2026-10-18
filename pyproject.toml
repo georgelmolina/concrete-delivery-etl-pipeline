@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+# pythonpath makes `from src...` resolve from the repo root without needing an
+# editable install or a sys.path hack in the test files.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

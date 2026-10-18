@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to the same branch cancels the previous run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt
+
+      # The suite runs against the anonymised sample data committed to the
+      # repo, so there is nothing to provision: no raw workbooks, no database,
+      # no secrets.
+      - name: Run tests
+        run: pytest -v
+
+  privacy-guard:
+    name: Privacy guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The whole point of the .gitignore in this repo is that raw delivery
+      # records never get published. This fails the build if a data file that
+      # is not on the allow-list ever becomes tracked -- a reviewable gate
+      # instead of trusting that .gitignore was right.
+      - name: Fail if a non-allowed data file is tracked
+        run: |
+          cat > allowed.txt <<'EOF'
+          data/export/years/df_cu_ws_years_anony.csv
+          data/export/years/products_years.csv
+          data/processed/2024/distinct_products_024.csv
+          EOF
+
+          git ls-files -- 'data/' > tracked.txt
+          offenders=$(grep -vxF -f allowed.txt tracked.txt || true)
+          rm -f allowed.txt tracked.txt
+
+          if [ -n "$offenders" ]; then
+            echo "::error::Tracked data files that are not on the allow-list:"
+            printf '%s' "$offenders"
+            exit 1
+          fi
+          echo "OK: only the anonymised exports are tracked under data/."
+
+      - name: Fail if a spreadsheet or notebook is tracked
+        run: |
+          # Raw workbooks hold real customer and worksite names; notebook
+          # outputs render them.
+          offenders=$(git ls-files -- '*.xls' '*.xlsx' '*.xlsm' '*.ipynb')
+          if [ -n "$offenders" ]; then
+            echo "::error::Spreadsheets or notebooks are tracked:"
+            printf '%s\n' "$offenders"
+            exit 1
+          fi
+          echo "OK: no spreadsheets or notebooks tracked."
+
+      - name: Fail if a hardcoded user path is committed
+        run: |
+          # The bug that broke the project: absolute paths to one machine's
+          # home directory. Checked across tracked text files, not just config.
+          if git grep -nIE '[A-Za-z]:[\\/]+Users[\\/]' -- . ':!.github/workflows/*'; then
+            echo "::error::A hardcoded user directory is committed (see matches above)."
+            exit 1
+          fi
+          echo "OK: no hardcoded user paths."

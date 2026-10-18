@@ -1,0 +1,154 @@
+
+paths:
+  # Notebook 01 and 02. input/output paths (relative from notebooks/ directory)
+  df_raw_xls_path: ../data/raw/m_RIESGO HORMIGON-25.xls
+  tab_enero_csv_path: ../data/processed/2025/tab_enero.csv
+  tab_enero_melted_csv_path: ../data/processed/2025/tab_enero_melted.csv
+  tab_febrero_melted_csv_path: ../data/processed/2025/tab_febrero_melted.csv
+  df_rh_02_output_path: ../data/processed/2025/df_riesgo_hormigon.csv
+
+  # Notebook 03 input/output paths
+  df_rh_first_clean_csv_path: ../data/processed/2025/03_notebook/df_riesgo_hormigon_first_clean.csv
+
+  # Notebook 04 input/output paths
+  df_unique_customers_xlsx_path: ../data/processed/2025/04_fixing_customers/df_unique_customers.xlsx
+  df_unique_customers_output_csv_path: ../data/processed/2025/04_fixing_customers/df_unique_customers_output.csv
+  df_rh_cu_renamed_025_csv_path: ../data/export/2025/df_rh_cu_renamed_025.csv
+
+  # Notebook 05 input/output paths
+  df_unique_sites_xlsx_path: ../data/processed/2025/05_fixing_worksites/df_unique_sites.xlsx
+  df_rh_ws_renamed_025_csv_path: ../data/export/2025/05_fixing_worksites/df_rh_ws_renamed_025.csv
+  df_rh_ws_renamed_output_025_csv_path: ../data/processed/2025/05_fixing_worksites/df_rh_ws_renamed_output_025.csv
+  df_rh_025_final_csv_path: ../data/export/2025/df_rh_ws_renamed_025.csv
+  df_rh_025_final_xlsx_path: ../data/export/2025/df_rh_ws_renamed_025.xlsx
+
+  # Notebook: 11_df_transformations
+  df_path_024_path: ../data/raw/m_RIESGO HORMIGON-24.xls
+  df_rh_024_01_csv_path: ../data/export/2024/df_rh_024_01.csv
+
+  # Notebook: 12_rename_columns_and_products
+  distinct_products_024_csv_path: ../data/processed/2024/distinct_products_024.csv
+  # Kept for notebooks that pass it explicitly. src.config resolves this on its
+  # own from the repo root, so prefer src.config.load_config() over this entry.
+  config_yaml_path: config/config.yaml
+  df_rh_024_02_csv_path: ../data/export/2024/df_rh_024_02.csv
+
+  # Notebook: 13_fixing_customers
+  df_unique_customers_024_xlsx_path: ../data/processed/2024/df_unique_customers_024.xlsx
+  df_unique_customers_025_xlsx_path: ../data/processed/2025/04_fixing_customers/df_unique_customers.xlsx
+  df_unique_customers_024_to_fill_xlsx_path: ../data/processed/2024/df_unique_customers_024_to_fill.xlsx
+  df_rh_cu_filled_024_csv_path: ../data/processed/2024/df_rh_cu_filled_024.csv
+  df_rh_024_02_csv_path: ../data/export/2024/df_rh_024_02.csv
+  df_rh_024_03_csv_path: ../data/export/2024/df_rh_024_03.csv
+
+  # Notebook: 14_fixing_worksites_summary
+  df_unique_ws_024_xlsx_path: ../data/processed/2024/df_unique_ws_024.xlsx
+
+  # Notebook: 21_merging_years
+  df_rh_024_04_csv_path: ../data/export/2024/df_rh_024_04.csv
+  unique_cu_y_csv_path: ../data/processed/years/unique_cu_y.csv
+  unique_ws_y_csv_path: ../data/processed/years/unique_ws_y.csv
+  unique_product_y_xlsx_path: ../data/processed/years/unique_product_y.xlsx
+  df_years_merged_csv_path: ../data/export/years/df_years_merged.csv
+  
+  #Notebook: 22_anonymizing_cu
+  df_years_anonymized_csv_path: ../data/export/years/df_years_anonymized.csv
+  df_anony_unique_cu_csv_path: ../data/processed/years/df_anony_unique_cu.csv
+  cu_dictionary_csv_path: ../data/export/years/cu_dictionary.csv
+  df_anony_unique_cu_csv_path: ../data/processed/years/df_anony_unique_cu.csv
+  df_cu_years_anony_csv_path: ../data/export/years/df_cu_years_anony.csv
+  
+  #Notebook: 23_anonymizing_ws
+  df_anony_unique_ws_csv_path: ../data/processed/years/df_anony_unique_ws.csv
+  ws_dictionary_csv_path: ../data/export/years/ws_dictionary.csv
+  df_cu_ws_years_anony_csv_path: ../data/export/years/df_cu_ws_years_anony.csv
+  products_years_csv_path: ../data/export/years/products_years.csv
+  
+  # Existing export path
+  df_rh_024_03_csv_path: ../data/export/2024/df_rh_024_03.csv
+# --------------------------------- ------------------ ------------------ ------------------ ------------------ -------------------- ------------------
+
+# Assign a variable holding a dictionary to iterate in the data cleaning for all months.
+month_mapping:
+  ENERO: 1
+  FEBRERO: 2
+  MARZO: 3
+  ABRIL: 4
+  MAYO: 5
+  JUNIO: 6
+  JULIO: 7
+  AGOSTO: 8
+  SEPTIEMBRE: 9
+  OCTUBRE: 10
+  NOVIEMBRE: 11
+  DICIEMBRE: 12
+  
+# --------------------------------- ------------------ ------------------ ----------------
+
+column_mapping:
+  CLIENTE: customer
+  OBRA : construction_site
+  PLANTA : plant
+  TIPO HORM. : concrete_product
+  CANTIDAD : volume
+  FECHA : date
+
+# --------------------------------- ------------------ ------------------ ------------------ ------------------ -------------------- ------------------
+
+plant_mapping:
+  V: P_A
+  O: P_B1
+  S: P_C1
+
+# --------------------------------- ------------------ ------------------ ------------------ ------------------ -------------------- ------------------
+concrete_product_mapping:
+  ANHYDRITA: anhydrite
+  ARIDO: arid
+  ARIDO 20: arid-20
+  ARIDO 25: arid-25
+  D-200-S15: D-200-S-15
+  HA-25-B-20-XC219: HA-25-B-20-XC2
+  HA-30-B-20-Iia: HA-30-B-20
+  HA-30-B-20-IIA: HA-30-B-20
+  HA-30-B-20-IV+QB: HA-30-B-20-IV-QB
+  HA-30-B-XA1: HA-30-B-20-XA1
+  HA-30-F-15-XC4+XF1: HA-30-F-15-XC4-XF1
+  HA-30-F-20-XC4+XF1: HA-30-F-20-XC4-XF1
+  HA-35-B-20-IIA: HA-35-B-20
+  HF 4,5-B-20: HF-4.5-B-20
+  HF-3,5-F-20: HF-3.5-F-20
+  HF-3,5-F-20-IIA: HF-3.5-F-20
+  MD200: MD-200
+
+# --------------------------------- ------------------ ------------------ ------------------ ------------------ -------------------- ------------------
+
+concrete_product_mapping_024:
+  ARIDO 20: arid-20
+  AIRDO 20: arid-20
+  ANHTDRITA: anhydrite
+  ANHYDRITA: anhydrite
+  ANIHIDRITA: anhydrite
+  ARENA 0-4: arid-04
+  ARIDO: arid
+  ARIDO-20: arid-20
+  D-200-P-15-POROSO: D-200-P-15
+  GUNITA 400: C40/50 XC4
+  GUNITA 450: C45/55 XC4
+  HA-20-F-15: HA-25-F-15
+  HA-25-B-14: HA-25-B-15
+  HA-25-B-20-IIB: HA-25-B-20
+  HA-30-B-20+QB: HA-30-B-20-QB
+  HA-30-B-20-IIA+QB: HA-30-B-20-QB
+  HA-30-B-20-IIB: HA-30-B-20
+  HA-30-B-20-IV: HA-30-B-20
+  HA-30-F-15-IV+QB: HA-30-F-15-QB
+  HA-30-F-15XC4+XA1: HA-30-F-15-XC4-XA1
+  HA-30-F-20-XC4+XF1: HA-30-F-20-XC4-XF1
+  HA-35-AC-15-XC2: HA-35-F-15-XC2
+  HM-20-B-14: HM-20-B-15
+  MORTERO: MD
+  PAV. BLANDO: HM-20-B-20-X0
+
+  
+
+

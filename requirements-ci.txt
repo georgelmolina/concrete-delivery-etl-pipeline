@@ -1,0 +1,15 @@
+# Minimal dependencies to run the pipeline logic and the test suite.
+#
+# WHY A SEPARATE FILE:
+#   requirements.txt is a full `pip freeze` of the development environment --
+#   47 packages, most of them Jupyter and IPython transitives that the library
+#   code and the tests never touch. Installing it in CI is slow and its exact
+#   pins break the build whenever one of those transitives yanks a release.
+#
+#   Lower bounds rather than exact pins, so CI also tells us when a new pandas
+#   release changes behaviour we depend on.
+
+numpy>=1.26
+pandas>=2.2
+PyYAML>=6.0
+pytest>=8.0

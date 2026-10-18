@@ -1,0 +1,22 @@
+# Normalise every text file to LF inside the repository.
+#
+# WHY THIS FILE EXISTS:
+#   The working tree mixes CRLF and LF, because the files were created by
+#   different editors on Windows. Without this, git commits whatever happens
+#   to be on disk, which shows up two ways: a one-line edit renders as a
+#   whole-file diff, and -- worse -- a CRLF workflow file makes the CI shell
+#   steps fail on Linux with "$'\r': command not found".
+* text=auto eol=lf
+
+# Belt and braces for the files where a stray CR actually breaks something.
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Notebooks are JSON; LF keeps their diffs readable.
+*.ipynb text eol=lf
+
+# Never touched by line-ending conversion.
+*.xls binary
+*.xlsx binary
+*.xlsm binary

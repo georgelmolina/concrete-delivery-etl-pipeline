@@ -1,0 +1,28 @@
+# --- Data ---
+# Everything under data/ is private by default: the raw workbooks and most
+# intermediate files carry real customer and worksite names. Only the
+# anonymised exports below are allowed out.
+data/**/*.csv
+data/**/*.xlsx
+data/**/*.xls
+
+# Re-included: anonymised, safe to publish. These are the sample data the
+# tests and the README's run instructions depend on, so they must stay tracked.
+!data/export/years/df_cu_ws_years_anony.csv
+!data/export/years/products_years.csv
+!data/processed/2024/distinct_products_024.csv
+
+# --- Notebooks ---
+# Cell outputs render real customer and worksite names. The reusable logic
+# lives in src/ instead; run `nbstripout --install` before tracking any of
+# these, and check the code cells for hardcoded names too.
+notebooks/*.ipynb
+
+# --- Python ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
