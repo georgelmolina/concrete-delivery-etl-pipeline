@@ -22,13 +22,9 @@
 
 <p align="center">
   <a href="#-overview">Overview</a> ·
-  <a href="#-dashboard-video">Dashboard Video Preview</a> ·
+  <a href="#-dashboard-video">Dashboard Video</a> ·
   <a href="#-pipeline">Pipeline</a> ·
   <a href="#-results">Results</a> ·
-
-https://github.com/user-attachments/assets/3fabbe00-253e-4576-b8af-0c9b3a5e70fe
-
-
   <a href="#-output-schema">Output Schema</a> ·
   <a href="#-billing-company-an-inferred-field">Billing company</a> ·
   <a href="#-key-decisions">Key Decisions</a> ·
@@ -65,6 +61,9 @@ This repository reshapes both workbooks from wide to long with **one shared func
 
 https://github.com/user-attachments/assets/0c547ca9-ea24-449e-86b5-8821e80f0032
 
+https://github.com/user-attachments/assets/3fabbe00-253e-4576-b8af-0c9b3a5e70fe
+
+https://github.com/user-attachments/assets/bd12a9af-c0ab-4472-87fc-6b48776f4ae0
 
 ## 🔄 Pipeline
 
