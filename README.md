@@ -22,8 +22,13 @@
 
 <p align="center">
   <a href="#-overview">Overview</a> ·
+  <a href="#-dashboard-video">Dashboard Video Preview</a> ·
   <a href="#-pipeline">Pipeline</a> ·
   <a href="#-results">Results</a> ·
+
+https://github.com/user-attachments/assets/3fabbe00-253e-4576-b8af-0c9b3a5e70fe
+
+
   <a href="#-output-schema">Output Schema</a> ·
   <a href="#-billing-company-an-inferred-field">Billing company</a> ·
   <a href="#-key-decisions">Key Decisions</a> ·
@@ -55,6 +60,11 @@ This repository reshapes both workbooks from wide to long with **one shared func
 **Plants:** 4 physical plants across 3 zones. The two plants in zone A share a single code, because the source never records which of them loaded. The dashboard splits the codes further to separate the two billing companies, which is explained under [Billing company](#-billing-company-an-inferred-field).
 
 **Stack:** Python 3.11+, pandas, NumPy, openpyxl, xlrd, PyYAML, Jupyter, Power BI (DAX, Power Query).
+
+## 🎬 Dashboard Video
+
+https://github.com/user-attachments/assets/0c547ca9-ea24-449e-86b5-8821e80f0032
+
 
 ## 🔄 Pipeline
 
