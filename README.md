@@ -289,7 +289,10 @@ concrete-delivery/
 │   └── config.yaml                 # months, columns, plants, product corrections, I/O paths
 ├── dashboard/
 │   ├── concrete_delivery.pbix      # the Power BI model
-│   └── images/                     # page captures
+│   ├── products_page_screenshot.jpg
+│   ├── customers_page_screenshot.jpg
+│   ├── worksite_page_screenshot.png
+│   └── schema_model_screenshot.jpg
 ├── data/
 │   ├── raw/                        # the two source .xls workbooks, never modified, not published
 │   ├── processed/                  # intermediates, one folder per stage (2024/, 2025/, years/)
@@ -302,12 +305,8 @@ concrete-delivery/
 │   ├── Discoveries.md              # unique-value counts before/after each cleanup, and data findings
 │   └── DASHBOARD.md                # Power BI model guide
 ├── notebooks/
-│   ├── functions.py                # thin wrapper over src/ that keeps the notebooks' print behaviour
-│   ├── 01–05                       # 2025 branch
-│   ├── 11–14                       # 2024 branch
-│   ├── 21_merging_years.ipynb      # merge + billing_company
-│   ├── 22 / 23                     # anonymisation; 23 writes the final dataset
-│   └── products_calculation.ipynb  # draft volume aggregation, not part of the chain
+│   ├── functions.py   # thin wrapper over src/
+│   └── (12 notebooks kept private: their saved outputs and some cleaning cells contain real customer names)
 ├── outputs/
 │   ├── figures/                    # placeholder, empty for now
 │   └── reports/                    # placeholder, empty for now
