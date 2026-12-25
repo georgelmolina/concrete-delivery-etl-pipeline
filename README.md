@@ -156,6 +156,8 @@ The group bills through two companies, but the delivery records carry no reliabl
 
 ## 📊 The Power BI model
 
+![Star schema of the Power BI model](dashboard/schema_model_screenshot.jpg)
+
 Star schema over the fact table of 9,012 delivery records, with customer, plant, product and billing company dimensions and a DAX calendar carrying a Year → Semester → Month → Day hierarchy. Power Query only promotes headers and types the columns: the cleaning happened upstream, so the work here is in the model.
 
 Four pages: **Products**, **Customers**, **Worksites** and **Map**.
