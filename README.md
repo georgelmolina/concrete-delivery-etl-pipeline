@@ -54,7 +54,7 @@ Each year arrives as one `.xls` workbook with **one sheet per month**, written t
 
 This repository reshapes both workbooks from wide to long with **one shared function**, standardises the text columns against **mappings held in `config.yaml`**, reconciles the hand typed names, merges the two years, **anonymises** customers and worksites deterministically, and loads the result into a Power BI star schema.
 
-**Plants:** 4 physical plants across 3 zones. The two plants in zone A share a single code, because the source never records which of them loaded. The dashboard splits the codes further to separate the two billing companies, which is explained under [Billing company](#-billing-company-an-inferred-field).
+**Plants:** 4 physical plants across 3 zones. The two plants in zone A share a single code, because the source never records which of them loaded. The dashboard splits the codes further to separate deliveries produced outside the plants the consumption dataset covers, which is explained under [Billing company](#-billing-company-an-inferred-field).
 
 **Stack:** Python 3.11+, pandas, NumPy, openpyxl, xlrd, PyYAML, Jupyter, Power BI (DAX, Power Query).
 
