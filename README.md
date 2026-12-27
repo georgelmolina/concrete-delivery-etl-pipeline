@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="#-overview">Overview</a> ·
-  <a href="#-dashboard-video">Dashboard Video</a> ·
+  <a href="#-dashboard-video-preview">Dashboard Video Preview</a> ·
   <a href="#-pipeline">Pipeline</a> ·
   <a href="#-results">Results</a> ·
   <a href="#-output-schema">Output Schema</a> ·
@@ -55,7 +55,7 @@ This repository reshapes both workbooks from wide to long with **one shared func
 
 **Stack:** Python 3.11+, pandas, NumPy, openpyxl, xlrd, PyYAML, Jupyter, Power BI (DAX, Power Query).
 
-## 🎬 Dashboard Video
+## 🎬 Dashboard Video Preview
 
 https://github.com/user-attachments/assets/0c547ca9-ea24-449e-86b5-8821e80f0032
 
