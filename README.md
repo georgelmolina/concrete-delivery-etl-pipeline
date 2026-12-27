@@ -18,6 +18,9 @@
   <img alt="NumPy" src="https://img.shields.io/badge/NumPy-2.4-013243?logo=numpy&logoColor=white">
   <img alt="PyYAML" src="https://img.shields.io/badge/PyYAML-config--driven-CB171E">
   <img alt="Power BI" src="https://img.shields.io/badge/Power_BI-DAX-F2C811">
+  <img alt="VS Code" src="https://img.shields.io/badge/VS_Code-editor-007ACC?logo=visualstudiocode&logoColor=white">
+  <img alt="Copilot" src="https://img.shields.io/badge/Copilot-code_assist-000000?logo=githubcopilot&logoColor=white">
+  <img alt="Claude" src="https://img.shields.io/badge/Claude-assistant-D97757?logo=anthropic&logoColor=white">
 </p>
 
 <p align="center">
