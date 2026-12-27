@@ -132,12 +132,14 @@ The group bills through two companies, but the delivery records carry no reliabl
 |:--|:--|:--|
 | **1. Plant `P_C1`** | That plant produces a single product, a self levelling compound, which uses a different material held in its own silos and is loaded nowhere else. One plant, one product, one biller. | Certain |
 | **2. Explicit office marks** | Rows the administration office wrote down as the second company in the hand typed file. Occasional, but authoritative when present. | High |
-| **3. No match against consumption records** | Everything present in the consumption dataset is billed by the first company. A delivery present here and absent there is assigned to the second. | **Approximation** |
+| **3. Product never present in consumption records** | The consumption dataset covers only part of the plants. A product that never appears there was not produced at any of them, so the delivery came from a plant outside that coverage. Matched by product, not row by row: 29 products, 798 rows. | **Approximation** |
+
 
 > [!WARNING]
 > **Rule 3 is an inference, not a measurement.** It depends on matching rows across two separate datasets, so a delivery that fails to match because of a mistyped date or a different spelling of a customer name is attributed to the wrong company. Any figure split by billing company carries this caveat. It was the best available answer with the data that exists, and it is documented as an approximation rather than presented as a fact.
->
-> <!-- TODO: document the exact join keys used against the consumption dataset (fields, exact or fuzzy, unmatched row count and volume). Until then rule 3 cannot be reproduced from this repo. -->
+
+**Where the `P_A3` and `P_B2` plant codes come from.** The consumption dataset records every load produced at the plants it covers, so a product that never appears there was not produced at any of them. The delivery did happen, so it came from a plant outside that coverage. Those rows, 29 products across 798 rows, are recoded `P_A → P_A3` and `P_B1 → P_B2`. The 35 `P_C1` rows, all anhydrite, meet the same criterion but keep their original code, since `P_C1` already lies outside consumption coverage. Every delivery that does reconcile between the two datasets is left unchanged. This holds as long as the consumption export is complete for the plants it covers: a load missing from it would be recoded by mistake.
+
 
 ## 🧠 Key Decisions
 
