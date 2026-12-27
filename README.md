@@ -35,8 +35,6 @@
   <a href="#-repo-contents">Repo Contents</a>
 </p>
 
----
-
 ## 📌 Overview
 
 The company's only digital record of what it has delivered is one Excel file, typed by hand in the administration office from the paper delivery notes that come back from the plants. It runs two to three days behind, lives on one computer, and cannot group, compare or filter.
