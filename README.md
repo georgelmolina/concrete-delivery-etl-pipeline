@@ -124,7 +124,7 @@ One row per delivery (customer × worksite × plant × product × day).
 | `billing_company` | string | Billing entity, **inferred**. See the section below |
 | `date` | date | Delivery date (`YYYY-MM-DD`) |
 
-## 🏷️ Billing company, an inferred field
+## 🧮 Billing company, an inferred field
 
 The group bills through two companies, but the delivery records carry no reliable billing field. `billing_company` is **derived at the merge step**, from three rules, in this order:
 
