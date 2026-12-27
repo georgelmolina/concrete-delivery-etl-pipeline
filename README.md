@@ -136,7 +136,7 @@ The group bills through two companies, but the delivery records carry no reliabl
 
 
 > [!WARNING]
-> **Rule 3 is an inference, not a measurement.** It depends on matching rows across two separate datasets, so a delivery that fails to match because of a mistyped date or a different spelling of a customer name is attributed to the wrong company. Any figure split by billing company carries this caveat. It was the best available answer with the data that exists, and it is documented as an approximation rather than presented as a fact.
+> **Rule 3 is an inference, not a measurement.** It classifies a whole product, not a single delivery: one load of that product recorded in consumption is enough to keep every delivery of it inside the covered plants. A product delivered from both sides is therefore attributed to one of them only. Any figure split by billing company carries this caveat. It was the best available answer with the data that exists, and it is documented as an approximation rather than presented as a fact.
 
 **Where the `P_A3` and `P_B2` plant codes come from.** The consumption dataset records every load produced at the plants it covers, so a product that never appears there was not produced at any of them. The delivery did happen, so it came from a plant outside that coverage. Those rows, 29 products across 798 rows, are recoded `P_A → P_A3` and `P_B1 → P_B2`. The 35 `P_C1` rows, all anhydrite, meet the same criterion but keep their original code, since `P_C1` already lies outside consumption coverage. Every delivery that does reconcile between the two datasets is left unchanged. This holds as long as the consumption export is complete for the plants it covers: a load missing from it would be recoded by mistake.
 
