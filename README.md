@@ -154,8 +154,8 @@ The group bills through two companies, but the delivery records carry no reliabl
 | **Names reconciled by hand, not by fuzzy match** | No fuzzy match is safe on legal entity names: merging two companies that only look alike is an invoicing error, not a rounding error. Unique names are exported, corrected under review, then mapped back. The matching rules are in `docs/Considerations.md`. |
 | **Legal billing name over trade name** | Reporting needs one identifier per company, and accounting and administration have to agree on it. Clarifying a name in a conversation is cheaper than an invoice issued under the wrong entity. |
 | **Digits spelled out digit by digit** | `357` becomes `THREE_FIVE_SEVEN`, not `THREE_HUNDRED_FIFTY_SEVEN`, so string sorting stays predictable and cannot misread a cardinal. |
-| **Deterministic anonymisation** | Built from the *sorted* unique list, word by word, against a per letter lookup of names and monuments. Each real word always maps to the same token, the word count and each initial letter are preserved, and a guard prevents an anonymous name from matching a real one. Same input, same output, every run. |
-| **Dictionaries kept out of the export** | The real to anonymous lookups stay in `data/export/years/*_dictionary.csv`, outside the shared table, so the published dataset cannot be reversed. |
+| **Deterministic anonymisation** | Built from the *sorted* unique list, word by word, against a per letter lookup of names and monuments. Each real word always maps to the same token, the word count and each initial letter are preserved, and a guard prevents an anonymous name from matching a real one. Same input, same output, every run. The exact rules are in [docs/Anonymize Prompt.md](docs/Anonymize%20Prompt.md). |
+| **Dictionaries kept out of the export** | The real to anonymous lookups stay in `data/export/years/*_dictionary.csv`, outside the shared table, so the published dataset cannot be reversed. | 
 
 ## 📊 The Power BI model
 
