@@ -24,6 +24,7 @@ REQUIRED_SECTIONS = [
 ]
 
 
+"""Config loads from any working directory and fails loudly, never silently."""
 class TestConfigResolution:
     def test_repo_root_is_the_directory_holding_the_config(self):
         assert (REPO_ROOT / "config" / "config.yaml").is_file()
@@ -56,7 +57,7 @@ class TestConfigResolution:
         load_config()["month_mapping"] = "corrupted"
         assert load_config()["month_mapping"]["ENERO"] == 1
 
-
+"""config.yaml holds every required section and no machine-specific path."""
 class TestConfigContents:
     @pytest.mark.parametrize("section", REQUIRED_SECTIONS)
     def test_required_section_is_present_and_non_empty(self, section):
