@@ -282,12 +282,12 @@ These were given to the company rather than implemented, since I no longer work 
 ## 📁 Repo Contents
 
 ```text
-concrete-delivery/
+
+concrete-delivery-etl-pipeline/
 ├── .github/
-│   ├── workflows/ci.yml            # tests on Python 3.11–3.13 + the privacy-guard job
-│   └── copilot-instructions.md     # working agreement for AI assistance on this repo
-├── .claude/skills/portfolio-audit/
-│   └── SKILL.md                    # the audit checklist used to prepare this repo
+│   ├── workflows/ci.yml            # runs the test suite on every push, Python 3.11 to 3.13
+│   └── copilot-instructions.md     # working agreement for the AI assistant
+├── .claude/skills/                 # portfolio-audit skill used to review this repo
 ├── config/
 │   └── config.yaml                 # months, columns, plants, product corrections, I/O paths
 ├── dashboard/
@@ -305,15 +305,10 @@ concrete-delivery/
 ├── docs/
 │   ├── Anonymize Prompt.md         # specification of the anonymisation rules
 │   ├── Considerations.md           # text standardisation and product code normalisation rules
-│   ├── Discoveries.md              # unique-value counts before/after each cleanup, and data findings
-│   └── DASHBOARD.md                # Power BI model guide
+│   └── Discoveries.md              # unique-value counts before/after each cleanup, and data findings
 ├── notebooks/
-│   ├── functions.py   # thin wrapper over src/
+│   ├── functions.py                # thin wrapper over src/
 │   └── (12 notebooks kept private: their saved outputs and some cleaning cells contain real customer names)
-├── outputs/
-│   ├── figures/                    # placeholder, empty for now
-│   └── reports/                    # placeholder, empty for now
-├── scripts/                        # placeholder, empty for now
 ├── src/
 │   ├── config.py                   # config loading anchored to the repo root; no absolute paths
 │   ├── transform.py                # process_month, rename_columns, plant/product fixes, categorize_product
@@ -327,7 +322,6 @@ concrete-delivery/
 ├── requirements.txt                # full dev environment, Jupyter included (Python 3.11+)
 ├── requirements-ci.txt             # the four packages the library code and tests need
 └── README.md
-```
 
 ---
 
