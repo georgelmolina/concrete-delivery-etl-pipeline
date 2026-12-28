@@ -42,6 +42,7 @@ def df():
     return pd.read_csv(SAMPLE_CSV)
 
 
+"""The published sample must stay tracked, or the suite tests nothing."""
 class TestSampleDataIsPresent:
     def test_the_sample_file_is_tracked_in_the_repository(self):
         """If this fails, .gitignore excluded the data the suite depends on."""
@@ -50,7 +51,8 @@ class TestSampleDataIsPresent:
     def test_the_dataset_is_not_empty(self, df):
         assert len(df) > 0
 
-
+  
+    """The export keeps its documented shape: columns, types and ranges."""
 class TestSchema:
     def test_columns_match_the_documented_output_schema(self, df):
         assert list(df.columns) == EXPECTED_COLUMNS
@@ -71,6 +73,7 @@ class TestSchema:
         assert df.duplicated().sum() == 0
 
 
+"""Identifiers must match the anonymised token form, not a blocklist."""
 class TestPrivacy:
     @pytest.mark.parametrize("column", ["customer", "worksite"])
     def test_identifiers_are_anonymised(self, df, column):
@@ -84,6 +87,7 @@ class TestPrivacy:
         assert all(len(str(v)) == 1 for v in df["billing_company"].unique())
 
 
+"""The committed export must be reproducible from the current rules."""
 class TestConsistencyWithTheCode:
     def test_every_category_is_one_the_code_can_produce(self, df):
         assert set(df["product_category"]) <= set(PRODUCT_CATEGORIES)
