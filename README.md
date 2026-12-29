@@ -173,7 +173,7 @@ Four pages: **Products**, **Customers**, **Worksites** and **Map**.
 | **Comparable production rates** | `Volume per Day` divides each plant's volume by the **company's** active delivery days, not the plant's own, so a plant that ran 34 days in two years cannot look as productive as one that ran 491. |
 | **Explicit totals for per row ratios** | Worksite intensity is a per row ratio, so Power BI's own total recomputes it globally and reads far higher than any row. The table total uses an explicit average across worksites instead. |
 
-**Validation:** internal consistency only. 9,012 unique record identifiers, no zero or negative volumes, and 2024 (74,498.5 m³) plus 2025 (80,524.5 m³) equals the total. There is nothing external to reconcile against: the office file is the only digital record the company holds, and plant software uses different customer and worksite names. Making that single source readable is the point of the project.
+**Validation:** internal consistency only. 9,012 unique record identifiers, no zero or negative volumes, and the yearly figures add up to the total in each unit separately: 74,314.5 m³ in 2024 plus 80,416.5 m³ in 2025 for the poured mixes, and 184 t plus 108 t for the aggregates. There is nothing external to reconcile against: the office file is the only digital record the company holds, and plant software uses different customer and worksite names. Making that single source readable is the point of the project.
 
 ## ✅ Tests, CI and the privacy guard
 
