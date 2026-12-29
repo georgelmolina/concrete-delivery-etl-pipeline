@@ -98,7 +98,7 @@ def replace_concrete_product(df, mapping_name="concrete_product_mapping", config
     return df["concrete_product"].apply(lambda val: mapping.get(val, val)), unmapped
 
 
-def process_month(df_month, month_name, year=2024, config_path=None):
+def process_month(df_month, month_name, year, config_path=None):
     """Reshape one month tab from wide (a column per day) to long (one row per delivery).
 
     The source workbook has a tab per month with columns 1..31. This drops the
