@@ -34,7 +34,7 @@ class TestCategorizeProduct:
             ("MD-200", "cement_dosed_mixes"),
             # The H[^A-Z] rule: H followed by a non-letter is a dosed mix.
             ("H-200", "cement_dosed_mixes"),
-            ("C40/50 XC4", "uncategorized"),
+            ("C40-50 XC4", "uncategorized"),
             ("", "uncategorized"),
         ],
     )
