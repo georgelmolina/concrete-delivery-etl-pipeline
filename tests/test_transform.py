@@ -162,4 +162,4 @@ class TestProcessMonth:
 
     def test_rejects_an_unknown_month_name(self, wide_month):
         with pytest.raises(KeyError):
-            process_month(wide_month, "NOT_A_MONTH")
+            process_month(wide_month, "NOT_A_MONTH", year=2024)
