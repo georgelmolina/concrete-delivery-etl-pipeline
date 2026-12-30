@@ -161,9 +161,48 @@ The group bills through two companies, but the delivery records carry no reliabl
 
 ![Star schema of the Power BI model](dashboard/schema_model_screenshot.jpg)
 
-Star schema over the fact table of 9,012 delivery records, with customer, plant, product and billing company dimensions and a DAX calendar carrying a Year → Semester → Month → Day hierarchy. Power Query only promotes headers and types the columns: the cleaning happened upstream, so the work here is in the model.
+Star schema over the fact table of 9,012 daily records, with customer, plant, product and billing company dimensions and a DAX calendar carrying a Year → Semester → Month → Day hierarchy. Power Query only promotes headers and types the columns: the cleaning happened upstream, so the work here is in the model.
 
 Four pages: **Products**, **Customers**, **Worksites** and **Map**.
+
+### Source
+
+Power BI loads one file: `daily_deliveries_db.csv`, the anonymized export produced by the pipeline. Nothing else enters the model. Four further columns (bands, display labels) are added as calculated columns in DAX, bringing the fact table to 14.
+
+That single file is the whole seam between the two phases. Change the pipeline's output schema and the model breaks here, in Power Query, not silently downstream.
+
+### Grain
+
+One fact row is a daily total, not a single load: the quantity delivered to one customer and worksite, for one product, from one plant, on one date.
+
+The source sets this ceiling, not the model. The office types one figure per worksite per day from the delivery notes, and individual truckloads are never separated out. So anything that counts loads, such as deliveries per 100 m³, average load size or trips per day, cannot be computed here and no measure can recover it. Everything the dashboard reports aggregates up from this grain.
+
+### Units
+
+The `volume` column is not one unit. Concrete, mortar and binder products are recorded in m³; `granular_material`, the aggregates, is recorded in tonnes. The source uses one column for both and marks the difference only through the product category.
+
+| | Quantity | Rows |
+|---|---:|---:|
+| Poured mixes (m³) | 154,731.0 | 8,975 |
+| Aggregates (t) | 292.0 | 37 |
+
+The model does not filter aggregates out, so any measure read without a category filter returns the mixed total. Volume figures intended for reporting exclude `granular_material` explicitly. Shares and percentages are unaffected: 292 of 155,023 is 0.19%.
+
+### Relationships
+
+| From | To | Cardinality | Filter direction |
+|:--|:--|:--|:--|
+| `daily_deliveries_db[date]` | `Calendar[Date]` | Many-to-one | Single |
+| `daily_deliveries_db[plant]` | `dim_plant[plant]` | Many-to-one | Single |
+| `daily_deliveries_db[product]` | `dim_product[product]` | Many-to-one | Single |
+| `daily_deliveries_db[billing_company]` | `dim_company[billing_company]` | Many-to-one | Single |
+| `daily_deliveries_db[customer]` | `dim_customer[customer]` | Many-to-one | **Both** |
+
+`dim_volume_band` has no relationship at all. It is read by `SELECTEDVALUE`, so the band ranges act as a parameter rather than a filter.
+
+Single direction is the default throughout: dimensions filter the fact table, the fact table does not filter dimensions back. That is the predictable behaviour and it keeps the filter graph acyclic. The one exception, and the reason the disconnected table exists, are in the table below.
+
+### Key decisions
 
 | Decision | Why / how |
 |:--|:--|
@@ -173,7 +212,62 @@ Four pages: **Products**, **Customers**, **Worksites** and **Map**.
 | **Comparable production rates** | `Volume per Day` divides each plant's volume by the **company's** active delivery days, not the plant's own, so a plant that ran 34 days in two years cannot look as productive as one that ran 491. |
 | **Explicit totals for per row ratios** | Worksite intensity is a per row ratio, so Power BI's own total recomputes it globally and reads far higher than any row. The table total uses an explicit average across worksites instead. |
 
-**Validation:** internal consistency only. 9,012 unique record identifiers, no zero or negative volumes, and the yearly figures add up to the total in each unit separately: 74,314.5 m³ in 2024 plus 80,416.5 m³ in 2025 for the poured mixes, and 184 t plus 108 t for the aggregates. There is nothing external to reconcile against: the office file is the only digital record the company holds, and plant software uses different customer and worksite names. Making that single source readable is the point of the project.
+### Key measures
+
+31 measures in total, grouped into display folders by dashboard page. The four that carry the decisions above:
+
+**`Total Volume`**, the base aggregate every other measure composes from.
+
+```dax
+SUM(daily_deliveries_db[volume])
+```
+
+**`Volume per Day`**. The `ALL` on plant, customer and worksite is what releases the denominator while the numerator stays filtered.
+
+```dax
+DIVIDE(
+    [Total Volume],
+    CALCULATE(
+        DISTINCTCOUNT(daily_deliveries_db[date]),
+        ALL(daily_deliveries_db[plant]),
+        ALL(daily_deliveries_db[customer]),
+        ALL(daily_deliveries_db[worksite])
+    )
+)
+```
+
+**`Customers in Volume Band`**, counting customers whose average m³/month falls in the band selected on the disconnected table. The month denominator is company wide, so a customer's band does not shift when you filter to a single plant.
+
+```dax
+VAR SelectedMin = SELECTEDVALUE(dim_volume_band[MinVal])
+VAR SelectedMax = SELECTEDVALUE(dim_volume_band[MaxVal])
+VAR NumMonths =
+    CALCULATE(
+        DISTINCTCOUNT(Calendar[Month and Year]),
+        ALL(daily_deliveries_db[customer]),
+        ALL(daily_deliveries_db[worksite]),
+        ALL(daily_deliveries_db[plant])
+    )
+RETURN
+    COUNTROWS(
+        FILTER(
+            VALUES(daily_deliveries_db[customer]),
+            VAR CustVolPerMonth = DIVIDE(CALCULATE([Total Volume]), NumMonths)
+            RETURN CustVolPerMonth >= SelectedMin && CustVolPerMonth < SelectedMax
+        )
+    )
+```
+
+**`Avg Intensity Score (Table Total)`**, the explicit total for the intensity ratio.
+
+```dax
+AVERAGEX(
+    VALUES(daily_deliveries_db[worksite]),
+    [Intensity Score (m3/day)]
+)
+```
+
+**Validation:** internal consistency only. 9,012 unique record identifiers, no zero or negative volumes, and the yearly figures add up to the total in each unit separately: 74,314.5 m³ in 2024 plus 80,416.5 m³ in 2025 for the poured mixes, and 184 t plus 108 t for the aggregates. There is nothing external to reconcile against: the office file is the only digital record the company holds, and plant software uses different customer and worksite names. Making that single source readable is the point of the project.  
 
 ## ✅ Tests, CI and the privacy guard
 
