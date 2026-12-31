@@ -40,21 +40,20 @@
 
 ## 📌 Overview
 
-The company's only digital record of what it has delivered is one Excel file, typed by hand in the administration office from the paper delivery notes that come back from the plants. It runs two to three days behind, lives on one computer, and cannot group, compare or filter.
+The company's only digital record of what it has delivered is one Excel file, typed by hand in the administration office from the paper delivery notes that come back from the plants. It runs two to three days behind, lives on one computer.
 
 Each year arrives as one `.xls` workbook with **one sheet per month**, written to be read by a person rather than by a machine:
 
-- **wide layout**: four identity columns (customer, worksite, plant, product) followed by one column per calendar day, plus a `TOTAL` column;
-- volumes stored as **text with comma decimals**, and blank cells meaning "no delivery that day";
-- **no date column at all**: the date exists only as the sheet name (`ENERO`) plus the day column header;
-- plants written as single letters (`V`, `O`, `S`);
-- customer and worksite names typed by hand, so the same company appears under several spellings (**1,281 raw customer spellings** across the two years);
-- product codes with misspellings, comma decimals, missing parameters and redundant suffixes;
-- real customer and worksite names, so nothing can be shared as is.
+- **Wide layout**: four identity columns (customer, worksite, plant, product) followed by one column per calendar day, plus a `TOTAL` column (monthly total).
+- Volumes stored as **text with comma decimals**, and blank cells meaning "no delivery that day".
+- **no datetype column**: sheet per month (`ENERO`) plus the day ('17') column header.
+- Plants written as single letters (`V`, `O`) and mix with billing company (`S`).
+- Customer and worksite names typed by hand, so the same company and worksites appears under several spellings (**1,281 raw customer spellings** across the two years).
+- Product codes with misspellings, comma decimals, missing parameters and redundant suffixes. Non unique string for a unique product either.
 
 This repository reshapes both workbooks from wide to long with **one shared function**, standardises the text columns against **mappings held in `config.yaml`**, reconciles the hand typed names, merges the two years, **anonymises** customers and worksites deterministically, and loads the result into a Power BI star schema.
 
-**Plants:** 4 physical plants across 3 zones. The two plants in zone A share a single code, because the source never records which of them loaded. The dashboard splits the codes further to separate deliveries produced outside the plants the consumption dataset covers, which is explained under [Billing company](#-billing-company-an-inferred-field).
+**Plants:** 4 physical plants across 3 zones. The dashboard splits the codes further to separate deliveries produced outside the plants the consumption dataset covers, which is explained under [Billing company](#-billing-company-an-inferred-field).
 
 **Stack:** Python 3.11+, pandas, NumPy, openpyxl, xlrd, PyYAML, Jupyter, Power BI (DAX, Power Query).
 
@@ -86,10 +85,10 @@ flowchart LR
 
 `process_month()` applies the same steps to every monthly sheet of every year:
 
-1. drops rows with no customer (spacer and subtotal rows);
-2. converts the day columns to numeric, comma to dot, blanks to `0.0`, and drops the `TOTAL` column;
-3. **melts** the day columns into one row per delivery, then drops the zero volume rows that the wide layout forced into existence;
-4. builds a real `date` from the sheet's month name (via `month_mapping`) and the day column header.
+1. Drops rows with no customer (spacer and subtotal rows).
+2. Converts the day columns to numeric, comma to dot, blanks to `0.0`, and drops the `TOTAL` column.
+3. **Melts** the day columns into one row per delivery, then drops the zero volume rows that the wide layout forced into existence.
+4. Builds a real `date` from the sheet's month name (via `month_mapping`) and the day column header.
 
 Each year then continues in its own branch for the steps specific to that workbook: column renaming, product code correction, categorisation, and the customer and worksite reconciliation.
 
@@ -132,14 +131,27 @@ The group bills through two companies, but the delivery records carry no reliabl
 |:--|:--|:--|
 | **1. Plant `P_C1`** | That plant produces a single product, a self levelling compound, which uses a different material held in its own silos and is loaded nowhere else. One plant, one product, one biller. | Certain |
 | **2. Explicit office marks** | Rows the administration office wrote down as the second company in the hand typed file. Occasional, but authoritative when present. | High |
-| **3. Product never present in consumption records** | The consumption dataset covers only part of the plants. A product that never appears there was not produced at any of them, so the delivery came from a plant outside that coverage. Matched by product, not row by row: 29 products, 798 rows. | **Approximation** |
+| **3. Product never present in consumption records** | The consumption dataset covers only part of the plants, so a product that never appears there came from a plant outside that coverage. Applied per product, not per row: 27 products, 764 rows. See below. | **Approximation** |
 
+### How rule 3 works, and what it cannot tell you
 
-> [!WARNING]
-> **Rule 3 is an inference, not a measurement.** It classifies a whole product, not a single delivery: one load of that product recorded in consumption is enough to keep every delivery of it inside the covered plants. A product delivered from both sides is therefore attributed to one of them only. Any figure split by billing company carries this caveat. It was the best available answer with the data that exists, and it is documented as an approximation rather than presented as a fact.
+The rule asks one binary question per product: does this product appear anywhere in the consumption records? If it never does, every delivery of that product is attributed to a plant outside the coverage, and its code is rewritten within its own zone: `P_A → P_A3`, `P_B1 → P_B2`. That is 27 products and 764 rows. The 35 `P_C1` rows meet the same criterion but keep their code, since `P_C1` already sits outside that coverage. Every delivery that reconciles between the two datasets is left untouched.
 
-**Where the `P_A3` and `P_B2` plant codes come from.** The consumption dataset records every load produced at the plants it covers, so a product that never appears there was not produced at any of them. The delivery did happen, so it came from a plant outside that coverage. Those rows, 29 products across 798 rows, are recoded `P_A → P_A3` and `P_B1 → P_B2`. The 35 `P_C1` rows, all anhydrite, meet the same criterion but keep their original code, since `P_C1` already lies outside consumption coverage. Every delivery that does reconcile between the two datasets is left unchanged. This holds as long as the consumption export is complete for the plants it covers: a load missing from it would be recoded by mistake.
+This is an inference, not a measurement, and the unit is the product rather than the individual load. One recorded load is enough to hold every delivery of that product inside the covered plants, so a product made on both sides is attributed to one side only. The product is the only key the two datasets share: a delivery row is a daily total per product, customer and worksite, while a consumption row is a single truck load, so no row level join exists between them.
 
+**The error runs in one direction only.** A misclassification can only understate the plants outside the coverage, never overstate them, because the condition for recoding is total absence from consumption. Any figure split by billing company is therefore a floor, not a ceiling.
+
+The rule holds as long as the consumption export is complete for the plants it covers. A load missing from that export would be recoded by mistake, and that is the single assumption the whole field rests on.
+
+| Plant | Rows | Products |
+|:--|--:|--:|
+| P_A | 7,134 | 74 |
+| P_A3 | 713 | 23 |
+| P_B1 | 1,079 | 35 |
+| P_B2 | 51 | 8 |
+| P_C1 | 35 | 1 |
+
+Rows add up to 9,012. Products do not add up to 111, because the same product can be delivered from more than one plant.
 
 ## 🧠 Key Decisions
 
