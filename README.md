@@ -150,8 +150,9 @@ The rule holds as long as the consumption export is complete for the plants it c
 | P_B1 | 1,079 | 35 |
 | P_B2 | 51 | 8 |
 | P_C1 | 35 | 1 |
+| **Total** | **9,012** | **111** |
 
-Rows add up to 9,012. Products do not add up to 111, because the same product can be delivered from more than one plant.
+Products add up to 141 instead of 111 because many products are delivered from more than one plant, so they appear in more than one row.
 
 ## 🧠 Key Decisions
 
@@ -185,7 +186,7 @@ That single file is the whole seam between the two phases. Change the pipeline's
 
 ### Grain
 
-One fact row is a daily total, not a single load: the quantity delivered to one customer and worksite, for one product, from one plant, on one date.
+One fact row is a daily total, not a single load: the quantity delivered to one customer and worksite, for one product, from one plant, on one specific day.
 
 The source sets this ceiling, not the model. The office types one figure per worksite per day from the delivery notes, and individual truckloads are never separated out. So anything that counts loads, such as deliveries per 100 m³, average load size or trips per day, cannot be computed here and no measure can recover it. Everything the dashboard reports aggregates up from this grain.
 
@@ -212,7 +213,7 @@ The model does not filter aggregates out, so any measure read without a category
 
 `dim_volume_band` has no relationship at all. It is read by `SELECTEDVALUE`, so the band ranges act as a parameter rather than a filter.
 
-Single direction is the default throughout: dimensions filter the fact table, the fact table does not filter dimensions back. That is the predictable behaviour and it keeps the filter graph acyclic. The one exception, and the reason the disconnected table exists, are in the table below.
+Single direction is the default throughout: dimensions filter the fact table, the fact table does not filter dimensions back. That is the predictable behaviour and it keeps the filter graph acyclic. The one exception, and the reason the disconnected table exists, is in the table below.
 
 ### Key decisions
 
@@ -357,12 +358,10 @@ Run the notebooks in numerical order. The two year branches are independent and 
 - **Zone A cannot be split.** Two physical plants share the `P_A` code, because the source never records which of them loaded.
 - **A worksite name is a town, not a building site.** The office names every site after its municipality, so different jobs share one name. 846 names cover 2,142 real customer and worksite pairs. Every worksite figure is computed per pair, which separates different customers but still cannot split two jobs the same customer ran in the same town.
 - **Intensity (m³/day) flatters short jobs.** 1,223 of the 2,142 pairs, 57%, received concrete on one day only, so their score is the full load. Read intensity next to duration, never alone.
-- **Customer volume bands are fixed while the rest of the page is not.** Bands are built on each customer's average across the full 24 months, so narrowing the date filter moves every figure except the band a customer sits in.
 - **The Map page is a design proposal.** No coordinates are recorded for worksites.
-- **A hand typed snapshot, two to three days behind.** One off extract, no automatic refresh, and plant software was never reconciled against it because the two use different names.
-- **The two year branches are not symmetric.** The 2025 branch has a dedicated cleaning notebook (`03_data_cleaning`); the 2024 branch does the equivalent work inline across `11` to `14`.
+- **The two year branches are not symmetric.** The 2025 branch has a dedicated cleaning notebook (`03_data_cleaning`); the 2024 branch does the equivalent work inline across `11` to `14`. Given that I needed to know the code lines to set the function for appy it on 2025.
 - **Two notebook names need fixing before publication.** `12_rename_columns_and products.ipynb` contains a space, and `22_anomyzing_cu` / `23_anomyzing_ws` are misspelled.
-- **The notebooks are not published yet.** They are gitignored in full, because their saved outputs render real customer and worksite names. Clearing them with `nbstripout` is the prerequisite for publishing the exploratory work.
+- **The notebooks are not published.** They are gitignored in full, because their saved outputs render real customer and worksite names.
 
 **Next steps**
 
@@ -371,10 +370,8 @@ Run the notebooks in numerical order. The two year branches are independent and 
 - [x] Add tests for `process_month()` and `categorize_product()`.
 - [x] Run the tests in CI across Python 3.11 to 3.13, with the privacy guard.
 - [ ] Document the join keys behind `billing_company` rule 3, and report the unmatched row count and volume.
-- [ ] Move the merge and the anonymisation into `src/`, and test them.
 - [ ] Replace the live `to_excel()` absolute path in `21_merging_years.ipynb`.
 - [ ] Add an explicit `unit` column derived from `product_category`.
-- [ ] Make the anonymisation injective, or document it as aggregate only.
 - [ ] Clear the notebook outputs with `nbstripout` and publish the notebooks, so the exploratory work can be read.
 - [ ] Fix the two notebook names: the space in `12_...` and the `anomyzing` misspellings.
 
@@ -384,6 +381,8 @@ These were given to the company rather than implemented, since I no longer work 
 
 1. **Give every customer and every worksite a unique numeric identifier at the point of entry**, so names stop being the key. Today two different jobs merge under one town name, and one company split across several spellings has to be reconciled by hand afterwards. An identifier removes both problems at the source instead of patching them downstream.
 2. **Unify customer and worksite naming between the plant software and the office file**, then connect the model directly to the plants instead of to a hand typed spreadsheet.
+3. Coordinate customer, worksites, products names between plants and consumption software.
+4. Distinguish between single plant and billing company from the very first record.
 
 ## 📁 Repo Contents
 
